@@ -1,0 +1,35 @@
+{
+  "name": "tg_bot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --project tsconfig.test.json",
+    "test": "node --import tsx --test test/unit/*.test.ts",
+    "migrate": "tsx --env-file-if-exists=.env src/migrate.ts",
+    "migrate:run": "node --env-file-if-exists=.env dist/migrate.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "abort-controller": "3.0.0",
+    "argon2": "0.45.2",
+    "fastify": "5.12.8",
+    "grammy": "1.48.0",
+    "https-proxy-agent": "9.1.0",
+    "node-pg-migrate": "9.0.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/node-fetch": "^2.6.13",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

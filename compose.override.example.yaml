@@ -1,0 +1,9 @@
+services:
+  app:
+    network_mode: host
+    ports: !reset []
+    environment:
+      HOST: 127.0.0.1
+      PORT: "${PORT:-3000}"
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "${POSTGRES_PORT:-5434}"

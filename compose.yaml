@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-tg_bot}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      BOT_USERNAME: "${BOT_USERNAME:-}"
+      BOT_TOKEN: "${BOT_TOKEN:-}"
+      BOT_PROXY_URL: "${BOT_PROXY_URL:-}"
+      BOT_INIT_TIMEOUT_MS: "${BOT_INIT_TIMEOUT_MS:-15000}"
+      BOT_API_TIMEOUT_MS: "${BOT_API_TIMEOUT_MS:-40000}"
+      REGISTRATION_TTL_MS: "${REGISTRATION_TTL_MS:-600000}"
+      VERIFICATION_SECRET: "${VERIFICATION_SECRET:-}"
+      CODE_TTL_MS: "${CODE_TTL_MS:-300000}"
+      CODE_RESEND_COOLDOWN_MS: "${CODE_RESEND_COOLDOWN_MS:-60000}"
+      CODE_MAX_ATTEMPTS: "${CODE_MAX_ATTEMPTS:-5}"
+      SHUTDOWN_TIMEOUT_MS: "${SHUTDOWN_TIMEOUT_MS:-10000}"
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-tg_bot}
+      POSTGRES_CONNECTION_TIMEOUT_MS: "${POSTGRES_CONNECTION_TIMEOUT_MS:-2000}"
+      POSTGRES_QUERY_TIMEOUT_MS: "${POSTGRES_QUERY_TIMEOUT_MS:-2000}"
+      MIGRATION_CONNECTION_TIMEOUT_MS: "${MIGRATION_CONNECTION_TIMEOUT_MS:-5000}"
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
